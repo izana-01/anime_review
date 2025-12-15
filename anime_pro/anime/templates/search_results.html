@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white">
+
+<h1 class="text-3xl font-bold text-center mt-6">
+Results for "{{ query }}"
+</h1>
+
+<div class="max-w-5xl mx-auto mt-6 space-y-5">
+{% for post in results %}
+<div class="bg-gray-800 p-5 rounded-xl">
+    <h2 class="text-xl font-bold">{{ post.title }}</h2>
+    <p class="text-gray-400">{{ post.genre }}</p>
+    <a href="/post/{{ post.id }}/" class="text-pink-400 mt-2 inline-block">
+        View Post
+    </a>
+</div>
+{% empty %}
+<p class="text-center text-gray-400">No results found.</p>
+{% endfor %}
+</div>
+
+</body>
+</html>

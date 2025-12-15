@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Post Detail | Anime House Admin</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/anime.css' %}">
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen">
+
+{% if request.user.is_superuser %}
+
+<!-- SIDEBAR -->
+<div class="fixed left-0 top-0 w-64 h-screen bg-gradient-to-b from-gray-900 to-black border-r border-gray-800 p-6">
+    <div class="flex items-center gap-3 mb-8">
+        <img src="{% static 'images/logo.png' %}" class="h-10">
+        <div>
+            <p class="text-sm text-gray-400">Anime House</p>
+            <p class="text-xs text-pink-400 font-semibold">Admin Panel</p>
+        </div>
+    </div>
+
+    <nav class="space-y-3">
+
+        <a href="{% url 'cpanel_dashboard' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg transition hover:bg-gray-800">
+            <span class="text-xl">📊</span> Dashboard
+        </a>
+
+        <a href="{% url 'cpanel_posts' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg bg-pink-600/20 border-l-4 border-pink-600 font-semibold text-pink-400">
+            <span class="text-xl">📺</span> Posts
+        </a>
+
+        <a href="{% url 'cpanel_users' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg transition hover:bg-gray-800">
+            <span class="text-xl">👥</span> Users
+        </a>
+
+        <a href="{% url 'cpanel_comments' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg transition hover:bg-gray-800">
+            <span class="text-xl">💬</span> Comments
+        </a>
+
+        <hr class="border-gray-800 my-4">
+
+        <a href="/" class="flex items-center gap-3 hover:bg-gray-800 px-4 py-3 rounded-lg transition text-gray-400">
+            <span class="text-xl">🏠</span> Back to Site
+        </a>
+
+    </nav>
+
+    <div class="mt-12 pt-6 border-t border-gray-800">
+        <p class="text-xs text-gray-500 mb-2">Logged in as:</p>
+        <p class="text-sm font-semibold text-pink-400">{{ request.user.username }}</p>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="ml-64">
+
+    <!-- TOP BAR -->
+    <div class="sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-gray-800 px-8 py-4 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold">Post Detail</h1>
+            <p class="text-gray-400 text-sm mt-1">
+                {{ post.title }}
+            </p>
+        </div>
+        <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold transition">
+            Logout
+        </a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="p-8 max-w-6xl">
+
+        <!-- POST CARD -->
+        <div class="bg-gray-800/60 border border-gray-700 rounded-xl p-6">
+
+            <div class="flex gap-6">
+                {% if post.cover_image %}
+                <img src="{{ post.cover_image.url }}" class="w-40 h-40 rounded-lg object-cover border border-gray-700">
+                {% endif %}
+
+                <div class="flex-1">
+                    <h2 class="text-2xl font-bold text-pink-400">{{ post.title }}</h2>
+                    <p class="text-sm text-gray-400 mt-1">
+                        By <span class="font-semibold">{{ post.author.username }}</span>
+                        • {{ post.created_at|date:"M d, Y H:i" }}
+                    </p>
+
+                    <p class="mt-4 text-gray-200 leading-relaxed">
+                        {{ post.description }}
+                    </p>
+
+                    <div class="mt-4 space-y-1 text-sm">
+                        <p>Approved:
+                            {% if post.is_approved %}
+                                <span class="text-green-400 font-semibold">Yes</span>
+                            {% else %}
+                                <span class="text-yellow-400 font-semibold">No</span>
+                            {% endif %}
+                        </p>
+                        <p>Featured:
+                            {% if post.recommended %}
+                                <span class="text-green-400 font-semibold">Yes</span>
+                            {% else %}
+                                <span class="text-gray-400">No</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="mt-6 flex flex-wrap gap-3">
+
+                {% if not post.is_approved %}
+                <a href="{% url 'cpanel_post_approve' post.id %}"
+                   class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg font-semibold">
+                    Approve
+                </a>
+                {% else %}
+                <a href="{% url 'cpanel_post_unapprove' post.id %}"
+                   class="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg font-semibold">
+                    Unapprove
+                </a>
+                {% endif %}
+
+                <a href="{% url 'cpanel_post_toggle_feature' post.id %}"
+                   class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg font-semibold">
+                    {% if post.recommended %}Unfeature{% else %}Feature{% endif %}
+                </a>
+
+                <a href="{% url 'cpanel_posts' %}"
+                   class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold">
+                    Back to Posts
+                </a>
+
+            </div>
+        </div>
+
+        <!-- COMMENTS -->
+        <div class="mt-8 bg-gray-800/60 border border-gray-700 rounded-xl p-6">
+            <h3 class="text-xl font-bold mb-4">💬 Comments ({{ comments|length }})</h3>
+
+            <ul class="space-y-4">
+                {% for comment in comments %}
+                <li class="bg-gray-900/60 border border-gray-700 rounded-lg p-4">
+                    <div class="flex justify-between gap-4">
+                        <div>
+                            <p class="text-sm text-gray-400">
+                                <span class="font-semibold text-pink-400">{{ comment.author.username }}</span>
+                                • {{ comment.created_at|date:"M d, Y H:i" }}
+                            </p>
+                            <p class="mt-2 text-gray-200">{{ comment.content }}</p>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <a href="{% url 'cpanel_comment_ban_author' comment.id %}"
+                               onclick="return confirm('Ban this user?')"
+                               class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm font-semibold">
+                                Ban
+                            </a>
+                            <a href="{% url 'cpanel_comment_delete' comment.id %}"
+                               onclick="return confirm('Delete this comment?')"
+                               class="bg-red-800 hover:bg-red-900 px-3 py-1 rounded text-sm font-semibold">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="text-gray-400">No comments yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+{% else %}
+<div class="p-10 text-center text-red-500 font-bold">
+    Access Denied
+</div>
+{% endif %}
+
+</body>
+</html>

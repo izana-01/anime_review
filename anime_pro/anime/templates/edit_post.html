@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Anime Post | Anime House</title>
+<link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{% static 'css/anime.css' %}">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900
+             flex items-center justify-center text-white p-4">
+
+<div class="w-full max-w-4xl bg-gray-900/90 backdrop-blur-xl
+            p-8 rounded-2xl shadow-2xl">
+
+<div class="mb-8">
+    <a href="/post/{{ form.instance.id }}/" class="text-pink-400 hover:text-pink-300">← Back to Post</a>
+</div>
+
+<h1 class="text-3xl font-bold text-center text-pink-500 mb-8">
+Edit Anime Post
+</h1>
+
+{% if form.non_field_errors %}
+<div class="bg-red-500/20 border border-red-500 text-red-200 p-4 rounded mb-6">
+  {% for error in form.non_field_errors %}
+    <p>{{ error }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data"
+      class="grid md:grid-cols-2 gap-6">
+{% csrf_token %}
+
+<!-- TITLE -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Anime Title</label>
+<input type="text" name="title" value="{{ form.instance.title }}" placeholder="Attack on Titan"
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">
+{% if form.title.errors %}<p class="text-red-400 text-sm mt-1">{{ form.title.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- COVER IMAGE -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Cover Image</label>
+{% if form.instance.cover_image %}
+<div class="mb-3 p-3 bg-gray-800 rounded border border-gray-700">
+    <p class="text-gray-400 text-sm mb-2">Current image:</p>
+    <img src="{{ form.instance.cover_image.url }}" class="h-32 rounded object-cover">
+</div>
+{% endif %}
+<input type="file" name="cover_image"
+class="w-full px-3 py-2 rounded bg-gray-800 text-gray-400
+border border-gray-700 file:bg-pink-600 file:border-0
+file:text-white file:px-4 file:py-2 file:rounded file:cursor-pointer
+hover:file:bg-pink-700 transition">
+{% if form.cover_image.errors %}<p class="text-red-400 text-sm mt-1">{{ form.cover_image.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- DESCRIPTION -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Description</label>
+<textarea name="description" rows="4"
+placeholder="Story overview..."
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">{{ form.instance.description }}</textarea>
+{% if form.description.errors %}<p class="text-red-400 text-sm mt-1">{{ form.description.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- GENRE -->
+<div>
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Genre</label>
+<select name="genre" class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">
+  <option value="">-- Select Genre --</option>
+  <option value="Action" {% if form.instance.genre == "Action" %}selected{% endif %}>Action</option>
+  <option value="Adventure" {% if form.instance.genre == "Adventure" %}selected{% endif %}>Adventure</option>
+  <option value="Comedy" {% if form.instance.genre == "Comedy" %}selected{% endif %}>Comedy</option>
+  <option value="Drama" {% if form.instance.genre == "Drama" %}selected{% endif %}>Drama</option>
+  <option value="Fantasy" {% if form.instance.genre == "Fantasy" %}selected{% endif %}>Fantasy</option>
+  <option value="Horror" {% if form.instance.genre == "Horror" %}selected{% endif %}>Horror</option>
+  <option value="Sci-Fi" {% if form.instance.genre == "Sci-Fi" %}selected{% endif %}>Sci-Fi</option>
+  <option value="Romance" {% if form.instance.genre == "Romance" %}selected{% endif %}>Romance</option>
+  <option value="Slice of Life" {% if form.instance.genre == "Slice of Life" %}selected{% endif %}>Slice of Life</option>
+  <option value="Mystery" {% if form.instance.genre == "Mystery" %}selected{% endif %}>Mystery</option>
+</select>
+{% if form.genre.errors %}<p class="text-red-400 text-sm mt-1">{{ form.genre.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- RELEASE YEAR -->
+<div>
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Release Year</label>
+<input type="number" name="release_year" value="{{ form.instance.release_year }}" placeholder="2013"
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">
+{% if form.release_year.errors %}<p class="text-red-400 text-sm mt-1">{{ form.release_year.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- RATING -->
+<div>
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Rating (1–10)</label>
+<input type="number" step="0.1" name="rating" value="{{ form.instance.rating }}" placeholder="9.5"
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">
+{% if form.rating.errors %}<p class="text-red-400 text-sm mt-1">{{ form.rating.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- RECOMMENDED -->
+<div class="flex items-center gap-3 mt-2">
+<input type="checkbox" name="recommended" id="recommended" {% if form.instance.recommended %}checked{% endif %}
+class="w-5 h-5 accent-pink-500 cursor-pointer">
+<label for="recommended" class="text-gray-300 cursor-pointer">Mark as Recommended</label>
+{% if form.recommended.errors %}<p class="text-red-400 text-sm mt-1">{{ form.recommended.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- REVIEW -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Review</label>
+<textarea name="review" rows="6"
+placeholder="Your personal review and thoughts..."
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">{{ form.instance.review }}</textarea>
+{% if form.review.errors %}<p class="text-red-400 text-sm mt-1">{{ form.review.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- BUTTONS -->
+<div class="md:col-span-2 flex gap-3 justify-center pt-4">
+<button type="submit"
+class="bg-pink-600 hover:bg-pink-700
+px-10 py-3 rounded-lg font-semibold transition flex items-center gap-2">
+✓ Save Changes
+</button>
+<a href="/post/{{ form.instance.id }}/"
+class="bg-gray-700 hover:bg-gray-600
+px-10 py-3 rounded-lg font-semibold transition">
+Cancel
+</a>
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

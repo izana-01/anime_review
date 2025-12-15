@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Manage Users | Anime House Admin</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen">
+
+{% if request.user.is_superuser %}
+
+<!-- SIDEBAR -->
+<div class="fixed left-0 top-0 w-64 h-screen bg-gradient-to-b from-gray-900 to-black border-r border-gray-800 p-6">
+
+    <div class="flex items-center gap-3 mb-8">
+        <img src="{% static 'images/logo.png' %}" class="h-10">
+        <div>
+            <p class="text-sm text-gray-400">Anime House</p>
+            <p class="text-xs text-pink-400 font-semibold">Admin Panel</p>
+        </div>
+    </div>
+
+    <nav class="space-y-3">
+
+        <a href="{% url 'cpanel_dashboard' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+            <span class="text-xl">📊</span> Dashboard
+        </a>
+
+        <a href="{% url 'cpanel_users' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg bg-pink-600/20 border-l-4 border-pink-600 font-semibold text-pink-400">
+            <span class="text-xl">👥</span> Users
+        </a>
+
+        <a href="{% url 'cpanel_posts' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+            <span class="text-xl">📺</span> Posts
+        </a>
+
+        <a href="{% url 'cpanel_comments' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg_gray-800 transition">
+            <span class="text-xl">💬</span> Comments
+        </a>
+
+        <hr class="border-gray-800 my-4">
+
+        <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition text-gray-400">
+            <span class="text-xl">🏠</span> Back to Site
+        </a>
+    </nav>
+
+    <div class="mt-12 pt-6 border-t border-gray-800">
+        <p class="text-xs text-gray-500 mb-2">Logged in as</p>
+        <p class="text-sm font-semibold text-pink-400">{{ request.user.username }}</p>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="ml-64">
+
+    <!-- TOP BAR -->
+    <div class="sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-gray-800 px-8 py-4 flex justify-between items-center">
+        <h1 class="text-3xl font-bold">Users</h1>
+        <a href="{% url 'logout' %}"
+           class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold transition">
+            Logout
+        </a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="p-8">
+
+        <div class="overflow-x-auto bg-gray-800/60 border border-gray-700 rounded-xl">
+
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-900 border-b border-gray-700">
+                <tr>
+                    <th class="px-4 py-3 text-left">ID</th>
+                    <th class="px-4 py-3 text-left">Username</th>
+                    <th class="px-4 py-3 text-left">Email</th>
+                    <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-center">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                {% for user in users %}
+                <tr class="border-b border-gray-700 hover:bg-gray-900/50 transition">
+
+                    <td class="px-4 py-3">{{ user.id }}</td>
+                    <td class="px-4 py-3 font-semibold text-pink-400">
+                        {{ user.username }}
+                        {% if user.is_superuser %}
+                            <span class="ml-1 text-xs bg-red-600/20 text-red-400 px-2 py-0.5 rounded">Super</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-gray-300">{{ user.email|default:"—" }}</td>
+
+                    <td class="px-4 py-3">
+                        {% if user.is_active %}
+                            <span class="text-green-400 font-semibold">● Active</span>
+                        {% else %}
+                            <span class="text-red-400 font-semibold">● Deactivated</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-4 py-3 text-center space-x-2">
+                        <a href="{% url 'cpanel_user_detail' user.id %}"
+                           class="bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded font-semibold">
+                            View
+                        </a>
+
+                        {% if not user.is_superuser %}
+                        <a href="{% url 'cpanel_user_toggle_active' user.id %}"
+                           class="bg-yellow-600 hover:bg-yellow-700 px-3 py-1 rounded font-semibold">
+                            {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+
+                        <a href="{% url 'cpanel_user_toggle_admin' user.id %}"
+                           class="bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded font-semibold">
+                            {% if user.is_staff %}Revoke Admin{% else %}Make Admin{% endif %}
+                        </a>
+
+                        <a href="{% url 'cpanel_user_delete' user.id %}"
+                           onclick="return confirm('Delete this user?')"
+                           class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded font-semibold">
+                            Delete
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-4 py-6 text-center text-gray-400">
+                        No users found.
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+{% else %}
+<div class="p-10 text-center text-red-500 font-bold">
+    Access Denied
+</div>
+{% endif %}
+
+</body>
+</html>

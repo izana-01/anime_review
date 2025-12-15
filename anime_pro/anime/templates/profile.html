@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ user_profile.user.username }} | Anime House</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/anime.css' %}">
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+
+<!-- NAVBAR -->
+<div class="sticky top-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 flex justify-between items-center py-4">
+        <div class="flex items-center gap-3">
+            <img src="{% static 'images/logo.png' %}" class="h-10">
+            <span class="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">Anime House</span>
+        </div>
+        <div class="flex gap-6 items-center">
+            <a href="/" class="hover:text-pink-400 transition">Home</a>
+            {% if request.user.is_authenticated %}
+                <a href="/timeline/" class="hover:text-pink-400 transition">Timeline</a>
+                <a href="/explore/" class="hover:text-pink-400 transition">Explore</a>
+                <a href="/post/create/" class="bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded-lg font-semibold transition">+ Create</a>
+                <a href="/profile/{{ request.user.id }}/" class="group relative">
+                    <img src="{% if request.user.userprofile.avatar %}{{ request.user.userprofile.avatar.url }}{% else %}{% static 'images/default_pfp.png' %}{% endif %}" 
+                         class="h-9 w-9 rounded-full object-cover border-2 border-pink-500 hover:border-pink-400 transition">
+                </a>
+                <a href="/logout/" class="hover:text-pink-400 transition">Logout</a>
+            {% else %}
+                <a href="/login/" class="bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded-lg font-semibold transition">Login</a>
+                <a href="/register/" class="border-2 border-pink-600 hover:bg-pink-600/20 px-4 py-2 rounded-lg font-semibold transition">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- PROFILE HEADER -->
+<div class="max-w-5xl mx-auto mt-8">
+    <div class="bg-gradient-to-r from-pink-900/30 to-purple-900/30 backdrop-blur rounded-2xl p-8 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-6 items-start md:items-center">
+            <!-- Avatar with Edit Button -->
+            <div class="flex-shrink-0 relative">
+                <img src="{% if user_profile.avatar %}{{ user_profile.avatar.url }}{% else %}{% static 'images/default_pfp.png' %}{% endif %}" 
+                     class="h-32 w-32 rounded-full border-4 border-pink-500 shadow-lg object-cover">
+                {% if request.user == user_profile.user %}
+                <a href="/profile/edit/" class="absolute bottom-0 right-0 bg-pink-600 hover:bg-pink-700 text-white rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold transition border-2 border-gray-900">
+                    +
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Info -->
+            <div class="flex-grow">
+                <div class="flex items-center gap-3 mb-2">
+                    <h1 class="text-4xl font-bold">{{ user_profile.user.username }}</h1>
+                    {% if user_profile.user.userprofile.user.is_staff %}
+                    <span class="bg-yellow-500 text-black px-3 py-1 rounded-full text-sm font-semibold">Admin</span>
+                    {% endif %}
+                </div>
+
+                {% if user_profile.bio %}
+                <p class="text-gray-300 text-lg mb-4">{{ user_profile.bio }}</p>
+                {% else %}
+                <p class="text-gray-500 text-lg mb-4 italic">No bio yet</p>
+                {% endif %}
+
+                <!-- Stats -->
+                <div class="flex gap-8 mb-4">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-pink-400">{{ posts.count }}</p>
+                        <p class="text-gray-400 text-sm">Posts</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-pink-400">{{ user_profile.follower_count }}</p>
+                        <p class="text-gray-400 text-sm">Followers</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-pink-400">{{ user_profile.following_count }}</p>
+                        <p class="text-gray-400 text-sm">Following</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3">
+                    {% if request.user == user_profile.user %}
+                        <a href="/profile/edit/"
+                           class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-semibold transition flex items-center gap-2">
+                            ✏️ Edit Profile
+                        </a>
+                    {% elif request.user.is_authenticated %}
+                        <a href="/follow/{{ user_profile.user.id }}/"
+                           class="{% if is_following %}bg-red-600 hover:bg-red-700{% else %}bg-pink-600 hover:bg-pink-700{% endif %} px-6 py-2 rounded-lg font-semibold transition flex items-center gap-2">
+                            {% if is_following %}❤️ Unfollow{% else %}💖 Follow{% endif %}
+                        </a>
+                    {% else %}
+                        <a href="/login/"
+                           class="bg-pink-600 hover:bg-pink-700 px-6 py-2 rounded-lg font-semibold transition">
+                            Login to Follow
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POSTS SECTION -->
+    <div class="mt-8 mb-8">
+        <h2 class="text-3xl font-bold mb-6 flex items-center gap-2">
+            <span class="text-pink-400">📺</span> Posts by {{ user_profile.user.username }}
+        </h2>
+
+        {% if posts %}
+            <div class="space-y-4">
+                {% for post in posts %}
+                <div class="bg-gray-800 rounded-xl p-5 shadow-lg hover:bg-gray-750 transition">
+                    <!-- Post Header -->
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <a href="/post/{{ post.id }}/" class="text-2xl font-bold hover:text-pink-400 transition">
+                                {{ post.title }}
+                            </a>
+                            <p class="text-sm text-gray-400 mt-1">{{ post.created_at|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Post Image -->
+                    {% if post.cover_image %}
+                    <div class="mb-4">
+                        <a href="/post/{{ post.id }}/">
+                            <img src="{{ post.cover_image.url }}" class="rounded-lg max-h-64 object-cover w-full">
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Post Info -->
+                    <p class="text-gray-300 mb-3">{{ post.description|truncatechars:150 }}</p>
+
+                    <!-- Meta -->
+                    <div class="flex gap-4 text-sm text-gray-400 mb-4 flex-wrap">
+                        <span>⭐ {{ post.rating }}/10</span>
+                        <span>📻 {{ post.genre }}</span>
+                        <span>📅 {{ post.release_year }}</span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-4 text-sm">
+                        {% if request.user.is_authenticated %}
+                            <a href="/post/{{ post.id }}/like/" class="hover:text-pink-400 transition">
+                                ❤️ Like ({{ post.like_count }})
+                            </a>
+                        {% else %}
+                            <span class="text-gray-500">❤️ Like ({{ post.like_count }})</span>
+                        {% endif %}
+
+                        <a href="/post/{{ post.id }}/" class="hover:text-blue-400 transition">
+                            💬 Comments ({{ post.comment_count }})
+                        </a>
+
+                        {% if request.user == post.author %}
+                        <div class="ml-auto flex gap-2">
+                            <a href="/post/{{ post.id }}/edit/" class="text-blue-400 hover:text-blue-300">Edit</a>
+                            <a href="/post/{{ post.id }}/delete/" class="text-red-400 hover:text-red-300" onclick="return confirm('Delete this post?')">Delete</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-800 rounded-xl p-8 text-center">
+                <p class="text-gray-400 text-lg">😴 No posts yet</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

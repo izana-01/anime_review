@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Edit Profile | Anime House</title>
+<link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{% static 'css/anime.css' %}">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900
+             flex items-center justify-center text-white p-4">
+
+<div class="w-full max-w-2xl bg-gray-900/90 backdrop-blur-xl
+            p-8 rounded-2xl shadow-2xl">
+
+<div class="mb-8">
+    <a href="/profile/{{ request.user.id }}/" class="text-pink-400 hover:text-pink-300">← Back to Profile</a>
+</div>
+
+<h1 class="text-3xl font-bold text-center text-pink-500 mb-8">
+Edit Your Profile
+</h1>
+
+{% if form.non_field_errors %}
+<div class="bg-red-500/20 border border-red-500 text-red-200 p-4 rounded mb-6">
+  {% for error in form.non_field_errors %}
+    <p>{{ error }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data" class="space-y-6">
+{% csrf_token %}
+
+<!-- AVATAR -->
+<div>
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Profile Picture</label>
+{% if form.instance.avatar %}
+<div class="mb-3 p-3 bg-gray-800 rounded border border-gray-700">
+    <p class="text-gray-400 text-sm mb-2">Current avatar:</p>
+    <img src="{{ form.instance.avatar.url }}" class="h-24 w-24 rounded-full object-cover">
+</div>
+{% endif %}
+<input type="file" name="avatar"
+class="w-full px-3 py-2 rounded bg-gray-800 text-gray-400
+border border-gray-700 file:bg-pink-600 file:border-0
+file:text-white file:px-4 file:py-2 file:rounded file:cursor-pointer
+hover:file:bg-pink-700 transition">
+<p class="text-gray-500 text-xs mt-1">JPG, PNG, GIF (Max 5MB)</p>
+{% if form.avatar.errors %}<p class="text-red-400 text-sm mt-1">{{ form.avatar.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- BIO -->
+<div>
+<label class="block text-sm mb-2 text-gray-300 font-semibold">Bio</label>
+<textarea name="bio" rows="5"
+placeholder="Tell us about yourself... (anime favorite, hobbies, interests)"
+class="w-full px-4 py-3 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500 text-white">{{ form.instance.bio }}</textarea>
+<p class="text-gray-500 text-xs mt-1">Tell other users about yourself</p>
+{% if form.bio.errors %}<p class="text-red-400 text-sm mt-1">{{ form.bio.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- BUTTONS -->
+<div class="flex gap-3 justify-center pt-4">
+<button type="submit"
+class="bg-pink-600 hover:bg-pink-700
+px-10 py-3 rounded-lg font-semibold transition flex items-center gap-2">
+✓ Save Profile
+</button>
+<a href="/profile/{{ request.user.id }}/"
+class="bg-gray-700 hover:bg-gray-600
+px-10 py-3 rounded-lg font-semibold transition">
+Cancel
+</a>
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

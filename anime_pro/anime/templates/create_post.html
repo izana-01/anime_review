@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Anime Post | Anime House</title>
+<link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{% static 'css/anime.css' %}">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900
+             flex items-center justify-center text-white">
+
+<div class="w-full max-w-4xl bg-gray-900/90 backdrop-blur-xl
+            p-8 rounded-2xl shadow-2xl">
+
+<h1 class="text-3xl font-bold text-center text-pink-500 mb-8">
+Create Anime Post
+</h1>
+
+{% if form.non_field_errors %}
+<div class="bg-red-500/20 border border-red-500 text-red-200 p-4 rounded mb-6">
+  {% for error in form.non_field_errors %}
+    <p>{{ error }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data"
+      class="grid md:grid-cols-2 gap-6">
+{% csrf_token %}
+
+<!-- TITLE -->
+<div>
+<label class="block text-sm mb-1 text-gray-300">Anime Title</label>
+<input type="text" name="title" placeholder="Attack on Titan"
+class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500">
+</div>
+
+<!-- COVER -->
+<div>
+<label class="block text-sm mb-1 text-gray-300">Cover Image</label>
+<input type="file" name="cover_image"
+class="w-full px-3 py-2 rounded bg-gray-800 text-gray-400
+border border-gray-700 file:bg-pink-600 file:border-0
+file:text-white file:px-4 file:py-1 file:rounded">
+</div>
+
+<!-- DESCRIPTION -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-1 text-gray-300">Description</label>
+<textarea name="description" rows="4"
+placeholder="Story overview..."
+class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+</div>
+
+<!-- GENRE -->
+<div>
+<label class="block text-sm mb-1 text-gray-300">Genre</label>
+<select name="genre" class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500">
+  <option value="">-- Select Genre --</option>
+  <option value="Action">Action</option>
+  <option value="Adventure">Adventure</option>
+  <option value="Comedy">Comedy</option>
+  <option value="Drama">Drama</option>
+  <option value="Fantasy">Fantasy</option>
+  <option value="Horror">Horror</option>
+  <option value="Sci-Fi">Sci-Fi</option>
+  <option value="Romance">Romance</option>
+  <option value="Slice of Life">Slice of Life</option>
+  <option value="Mystery">Mystery</option>
+</select>
+{% if form.genre.errors %}<p class="text-red-400 text-sm mt-1">{{ form.genre.errors.0 }}</p>{% endif %}
+</div>
+
+<!-- RELEASE YEAR -->
+<div>
+<label class="block text-sm mb-1 text-gray-300">Release Year</label>
+<input type="number" name="release_year" placeholder="2013"
+class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500">
+</div>
+
+<!-- RATING -->
+<div>
+<label class="block text-sm mb-1 text-gray-300">Rating (1–10)</label>
+<input type="number" step="0.1" name="rating" placeholder="9.5"
+class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500">
+</div>
+
+<!-- RECOMMENDED -->
+<div class="flex items-center gap-2 mt-6">
+<input type="checkbox" name="recommended"
+class="w-5 h-5 accent-pink-500">
+<label class="text-gray-300">Recommended</label>
+</div>
+
+<!-- REVIEW -->
+<div class="md:col-span-2">
+<label class="block text-sm mb-1 text-gray-300">Review</label>
+<textarea name="review" rows="5"
+placeholder="Your personal review..."
+class="w-full px-4 py-2 rounded bg-gray-800 border border-gray-700
+focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+</div>
+
+<!-- SUBMIT -->
+<div class="md:col-span-2 text-center">
+<button type="submit"
+class="bg-pink-600 hover:bg-pink-700
+px-10 py-3 rounded-lg font-semibold transition">
+Post Anime
+</button>
+</div>
+
+</form>
+
+</div>
+</body>
+</html>

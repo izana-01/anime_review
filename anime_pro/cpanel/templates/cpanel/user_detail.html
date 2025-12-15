@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>User Detail | Anime House Admin</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen">
+
+{% if request.user.is_superuser %}
+
+<!-- SIDEBAR -->
+<div class="fixed left-0 top-0 w-64 h-screen bg-gradient-to-b from-gray-900 to-black border-r border-gray-800 p-6">
+
+    <div class="flex items-center gap-3 mb-8">
+        <img src="{% static 'images/logo.png' %}" class="h-10">
+        <div>
+            <p class="text-sm text-gray-400">Anime House</p>
+            <p class="text-xs text-pink-400 font-semibold">Admin Panel</p>
+        </div>
+    </div>
+
+    <nav class="space-y-3">
+
+        <a href="{% url 'cpanel_dashboard' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+            <span class="text-xl">📊</span> Dashboard
+        </a>
+
+        <a href="{% url 'cpanel_users' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg bg-pink-600/20 border-l-4 border-pink-600 font-semibold text-pink-400">
+            <span class="text-xl">👥</span> Users
+        </a>
+
+        <a href="{% url 'cpanel_posts' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+            <span class="text-xl">📺</span> Posts
+        </a>
+
+        <a href="{% url 'cpanel_comments' %}"
+           class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+            <span class="text-xl">💬</span> Comments
+        </a>
+
+        <hr class="border-gray-800 my-4">
+
+        <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition text-gray-400">
+            <span class="text-xl">🏠</span> Back to Site
+        </a>
+    </nav>
+
+    <div class="mt-12 pt-6 border-t border-gray-800">
+        <p class="text-xs text-gray-500 mb-2">Logged in as</p>
+        <p class="text-sm font-semibold text-pink-400">{{ request.user.username }}</p>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="ml-64">
+
+    <!-- TOP BAR -->
+    <div class="sticky top-0 z-40 bg-black/80 backdrop-blur-md border-b border-gray-800 px-8 py-4 flex justify-between items-center">
+        <h1 class="text-3xl font-bold">User Detail</h1>
+        <a href="{% url 'logout' %}"
+           class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold transition">
+            Logout
+        </a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="p-8 max-w-5xl">
+
+        <!-- USER CARD -->
+        <div class="bg-gray-800/60 border border-gray-700 rounded-xl p-6">
+
+            <div class="flex items-center gap-6">
+                <img
+                    src="{% if user_obj.userprofile.avatar %}{{ user_obj.userprofile.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}"
+                    class="w-24 h-24 rounded-full object-cover border border-gray-700"
+                >
+
+                <div>
+                    <h2 class="text-2xl font-bold text-pink-400">
+                        {{ user_obj.get_full_name|default:user_obj.username }}
+                    </h2>
+
+                    <p class="text-sm text-gray-400">Username: {{ user_obj.username }}</p>
+                    <p class="text-sm text-gray-400">Email: {{ user_obj.email|default:"—" }}</p>
+                    <p class="text-sm text-gray-400">Joined: {{ user_obj.date_joined }}</p>
+
+                    <div class="mt-2 space-x-3">
+                        {% if user_obj.is_active %}
+                            <span class="text-green-400 font-semibold">● Active</span>
+                        {% else %}
+                            <span class="text-red-400 font-semibold">● Deactivated</span>
+                        {% endif %}
+
+                        {% if user_obj.is_staff %}
+                            <span class="text-indigo-400 font-semibold">Admin</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIO -->
+            <div class="mt-6">
+                <h3 class="text-lg font-semibold mb-1">Bio</h3>
+                <p class="text-gray-300">
+                    {{ user_obj.userprofile.bio|default:"No bio available." }}
+                </p>
+            </div>
+
+            <!-- ACTIONS -->
+            {% if not user_obj.is_superuser %}
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{% url 'cpanel_user_toggle_active' user_obj.id %}"
+                   class="bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg font-semibold">
+                    {% if user_obj.is_active %}Deactivate{% else %}Activate{% endif %}
+                </a>
+
+                <a href="{% url 'cpanel_user_toggle_admin' user_obj.id %}"
+                   class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg font-semibold">
+                    {% if user_obj.is_staff %}Revoke Admin{% else %}Make Admin{% endif %}
+                </a>
+
+                <a href="{% url 'cpanel_user_delete' user_obj.id %}"
+                   onclick="return confirm('Delete this user?')"
+                   class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold">
+                    Delete User
+                </a>
+
+                <a href="{% url 'cpanel_users' %}"
+                   class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold">
+                    Back
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- USER POSTS -->
+        <div class="mt-8 bg-gray-800/60 border border-gray-700 rounded-xl p-6">
+            <h3 class="text-xl font-bold mb-4">User Posts</h3>
+
+            <ul class="space-y-3">
+                {% for post in posts %}
+                <li class="bg-gray-900/70 border border-gray-700 p-4 rounded-lg flex justify-between items-center">
+                    <div>
+                        <a href="{% url 'cpanel_post_detail' post.id %}"
+                           class="text-pink-400 font-semibold hover:underline">
+                            {{ post.title }}
+                        </a>
+                        <div class="text-xs text-gray-400 mt-1">
+                            {{ post.created_at }}
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <a href="{% url 'cpanel_post_unapprove' post.id %}"
+                           class="bg-yellow-600 hover:bg-yellow-700 px-3 py-1 rounded text-xs font-semibold">
+                            {% if post.is_approved %}Unapprove{% else %}Approve{% endif %}
+                        </a>
+
+                        <a href="{% url 'cpanel_post_toggle_feature' post.id %}"
+                           class="bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded text-xs font-semibold">
+                            {% if post.recommended %}Unfeature{% else %}Feature{% endif %}
+                        </a>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="text-gray-400">No posts yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+{% else %}
+<div class="p-10 text-center text-red-500 font-bold">
+    Access Denied
+</div>
+{% endif %}
+
+</body>
+</html>
